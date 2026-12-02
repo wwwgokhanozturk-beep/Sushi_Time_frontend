@@ -10,6 +10,9 @@
 // Only a local dev server has a proxy worth falling back to, so anywhere else
 // address the production backend explicitly — the same approach mobile_rn
 // already takes with its PRODUCTION_API_URL.
+// Since 2026-12-02 the backend runs on our own server; the old Railway address
+// only relays for app builds that still call it. VITE_API_URL in Vercel points
+// here too.
 const PRODUCTION_API_URL = 'https://api.sushitimetr.com/api';
 
 const isLocalHost = () => {

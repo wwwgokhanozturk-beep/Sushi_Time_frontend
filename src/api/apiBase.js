@@ -10,7 +10,7 @@
 // Only a local dev server has a proxy worth falling back to, so anywhere else
 // address the production backend explicitly — the same approach mobile_rn
 // already takes with its PRODUCTION_API_URL.
-const PRODUCTION_API_URL = 'https://sushitime-backend-production.up.railway.app/api';
+const PRODUCTION_API_URL = 'https://api.sushitimetr.com/api';
 
 const isLocalHost = () => {
   if (typeof window === 'undefined') return false;

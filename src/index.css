@@ -322,6 +322,17 @@ img {
 .location-card:active { transform: scale(0.99); }
 .location-card:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
+/* Home page banners and the way into the menu under them */
+.home-banner { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+.home-banner:active { transform: scale(0.99); }
+.home-banner:focus-visible, .home-menu-cta:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.home-menu-cta { transition: transform 0.15s ease, filter 0.15s ease; }
+.home-menu-cta:active { transform: scale(0.98); }
+@media (hover: hover) {
+  .home-banner:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .home-menu-cta:hover { filter: brightness(1.06); }
+}
+
 /* ---------------------------------------------------------------------------
    Responsive polish — tuned so the layout feels premium on every phone size.
    --------------------------------------------------------------------------- */

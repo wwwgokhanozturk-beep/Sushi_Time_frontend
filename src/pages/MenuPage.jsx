@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMenuStore } from '../store/menuStore';
 import SushiCard from '../components/SushiCard';
@@ -122,6 +123,24 @@ export default function MenuPage() {
       isClickScrollingRef.current = false;
     }, 700);
   };
+
+  // A home page banner can lead to one category (/menu?cat=rolls): jump there
+  // once the menu is on the page — once per history entry, so "Back" to this
+  // page and a reload keep the place the guest scrolled to (ScrollMemory).
+  const location = useLocation();
+  const wantedCat = new URLSearchParams(location.search).get('cat');
+  useEffect(() => {
+    if (!wantedCat || !grouped.some(([cat]) => cat === wantedCat)) return undefined;
+    const mark = `sushi_cat_jump:${location.key}:${wantedCat}`;
+    try {
+      if (sessionStorage.getItem(mark)) return undefined;
+    } catch { /* no storage (private mode) — jump anyway */ }
+    const timer = setTimeout(() => {
+      try { sessionStorage.setItem(mark, '1'); } catch { /* see above */ }
+      scrollToCategory(wantedCat);
+    }, 80);
+    return () => clearTimeout(timer);
+  }, [wantedCat, location.key, grouped]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const totalItems = grouped.reduce((n, [, list]) => n + list.length, 0);
 

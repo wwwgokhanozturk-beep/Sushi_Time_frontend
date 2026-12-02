@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMenuStore } from '../store/menuStore';
+import { useHomeBannerStore } from '../store/homeBannerStore';
+import HomeBannerGrid from '../components/HomeBannerGrid';
 import PromoReels from '../components/PromoReels';
 import RestaurantLocationCard from '../components/RestaurantLocationCard';
 import SushiCard from '../components/SushiCard';
@@ -33,7 +35,9 @@ const SCROLL_OFFSET = NAVBAR_PX + CHIPBAR_PX + 12;
 // Карточки первого экрана: их фото грузятся сразу и первыми (SushiCard priority).
 const FIRST_SCREEN_CARDS = 4;
 
-export default function HomePage() {
+// The home page as it was before banners: the whole menu. It stays while the
+// restaurant has no banner on.
+function MenuHome() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { items, loading, loadMenu, categoryOrder, categoryImages, categoryNames } = useMenuStore();
@@ -202,8 +206,75 @@ export default function HomePage() {
   );
 }
 
+// The home page with banners: the minimum order note, the promo reels, the
+// banners the restaurant arranged, the way into the menu and the map card.
+function BannerHome({ banners, grid }) {
+  const { t } = useTranslation();
+  return (
+    <div className="page-enter" style={styles.page}>
+      <div style={styles.container}>
+        <DeliveryMinBanner />
+        <PromoReels />
+        <HomeBannerGrid banners={banners} grid={grid} />
+        <Link to="/menu" className="home-menu-cta" style={styles.menuCta}>
+          <span>{t('browse_menu')}</span>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 12h13M13 6l6 6-6 6" />
+          </svg>
+        </Link>
+        <div style={styles.narrow}>
+          <RestaurantLocationCard />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function HomePage() {
+  const banners = useHomeBannerStore((s) => s.banners);
+  const grid = useHomeBannerStore((s) => s.grid);
+  const loaded = useHomeBannerStore((s) => s.loaded);
+  const load = useHomeBannerStore((s) => s.load);
+
+  // Asked again on every visit, so a banner switched on in the admin shows up.
+  useEffect(() => { load(); }, [load]);
+
+  // First visit: a short wait for the answer instead of the menu flashing by.
+  if (!loaded && !banners.length) {
+    return (
+      <div style={styles.page}>
+        <div style={styles.container}>
+          <div className="skeleton" style={{ height: 200, borderRadius: 'var(--radius-lg)' }} />
+          <div className="skeleton" style={{ height: 320, borderRadius: 'var(--radius-lg)' }} />
+        </div>
+      </div>
+    );
+  }
+  return banners.length ? <BannerHome banners={banners} grid={grid} /> : <MenuHome />;
+}
+
 const styles = {
   page: { flex: 1, paddingBottom: 'var(--page-bottom-space)' },
+  menuCta: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    width: '100%',
+    maxWidth: 1280,
+    margin: '0 auto',
+    minHeight: 56,
+    padding: '14px 24px',
+    borderRadius: 'var(--radius-full)',
+    background: 'var(--primary)',
+    color: '#fff',
+    fontSize: 17,
+    fontWeight: 800,
+    letterSpacing: 0.2,
+    textDecoration: 'none',
+    boxShadow: 'var(--shadow-glow)',
+  },
+  narrow: { width: '100%', maxWidth: 1280, margin: '0 auto' },
   container: { maxWidth: '100%', margin: '0 auto', padding: '20px clamp(16px, 3vw, 40px)', display: 'flex', flexDirection: 'column', gap: 24, width: '100%' },
   hero: {
     background: 'linear-gradient(135deg, var(--primary) 0%, #ff6b35 100%)',

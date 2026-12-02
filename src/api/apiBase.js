@@ -11,8 +11,9 @@
 // address the production backend explicitly — the same approach mobile_rn
 // already takes with its PRODUCTION_API_URL.
 // Since 2026-12-02 the backend runs on our own server; the old Railway address
-// only relays for app builds that still call it. VITE_API_URL in Vercel points
-// here too.
+// only relays for app builds that still call it. VITE_API_URL is no longer set
+// in Vercel (it was a write-only secret that couldn't be changed), so this
+// constant is the production address.
 const PRODUCTION_API_URL = 'https://api.sushitimetr.com/api';
 
 const isLocalHost = () => {
